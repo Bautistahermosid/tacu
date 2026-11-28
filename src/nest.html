@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tacu · nido</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    html, body { background: transparent !important; overflow: hidden; height: 100%; user-select: none; }
+    body { display: flex; justify-content: center; align-items: flex-start; }
+    .pill {
+      margin: 3px 4px 0; width: calc(100% - 10px); height: calc(100% - 8px); position: relative;
+      background: var(--card); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--shadow-c);
+      border-radius: 22px 10px 20px 12px / 12px 20px 10px 22px; overflow: hidden;
+      display: flex; align-items: center; gap: 12px; padding: 0 14px;
+    }
+    .head { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); flex: none; transition: width .25s var(--ease), height .25s var(--ease); }
+    .title { font: 21px/1.1 var(--title); }
+    .sub { color: var(--ink-soft); font-size: 15px; }
+    .grow { flex: 1; min-width: 0; }
+
+    /* reposo: solo la cabecita */
+    body[data-mode="idle"] .pill { justify-content: center; padding: 0 10px; cursor: pointer; }
+    body[data-mode="idle"] .idle-txt { font: 17px var(--title); color: var(--ink-soft); }
+    body:not([data-mode="idle"]) .idle-txt { display: none; }
+
+    /* preguntar */
+    .ask { display: none; }
+    body[data-mode="ask"] .ask { display: contents; }
+    body[data-mode="ask"] .head { width: 52px; height: 52px; animation: peek .5s var(--ease); }
+    .preview-box { margin-top: 4px; font-size: 16px; max-height: 44px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+    .thumb { height: 72px; max-width: 140px; object-fit: contain; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); rotate: 2deg; }
+    .btns { display: flex; flex-direction: column; gap: 6px; }
+    .btns .btn { font-size: 16px; padding: 2px 12px; }
+    .timer { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--pen); width: 100%; transform-origin: left; }
+    .pill:hover .timer { animation-play-state: paused !important; }
+    .src { font-size: 13.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 3px; font-size: 14px; }
+
+    /* comer (arrastrar archivos) */
+    .eat { display: none; }
+    body[data-mode="drag"] .eat, body[data-mode="eat"] .eat { display: contents; }
+    body[data-mode="drag"] .head, body[data-mode="eat"] .head { width: 92px; height: 92px; }
+    body[data-mode="drag"] .head { animation: hungry .45s ease-in-out infinite alternate; }
+    body[data-mode="drag"] .pill { border-style: dashed; border-color: var(--pen); }
+    .worms { display: flex; gap: 2px; margin-top: 8px; height: 34px; align-items: center; }
+    .worm { width: 50px; height: 30px; animation: wiggle .5s ease-in-out infinite alternate; }
+    .worm:nth-child(2n) { animation-delay: -.25s; }
+    body[data-mode="eat"] .worm { animation: gulp .7s var(--ease) forwards; }
+    body[data-mode="eat"] .worm:nth-child(2) { animation-delay: .08s; }
+    body[data-mode="eat"] .worm:nth-child(3) { animation-delay: .16s; }
+    body[data-mode="eat"] .worm:nth-child(4) { animation-delay: .24s; }
+    body[data-mode="eat"] .worm:nth-child(5) { animation-delay: .32s; }
+    body[data-mode="eat"] .head { animation: chew .18s ease-in-out 5 alternate; }
+
+    @keyframes peek { from { transform: translateY(-30px) rotate(-12deg); } to { transform: none; } }
+    @keyframes hungry { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(5deg) translateY(-3px); } }
+    @keyframes chew { from { transform: scale(1); } to { transform: scale(1.07) rotate(-4deg); } }
+    @keyframes wiggle { from { transform: skewX(-12deg) scaleX(.92); } to { transform: skewX(10deg) scaleX(1.06); } }
+    @keyframes gulp { to { transform: translateX(-200px) scale(.15) rotate(-40deg); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+    /* demo en el navegador */
+    .demo { position: fixed; bottom: 4px; left: 4px; font-size: 12px; color: var(--ink-soft); }
+  </style>
+</head>
+<body data-mode="idle">
+  <div class="pill" id="pill">
+    <img class="head" src="assets/tacu-icono.png" alt="Tacu" />
+    <span class="idle-txt">Tacu</span>
+
+    <div class="ask">
+      <div class="grow">
+        <div class="title" id="ask-title">¿Lo guardo?</div>
+        <div id="ask-body"></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="yes">Guardar</button>
+        <button class="btn secondary" id="no">Ahora no</button>
+      </div>
+      <div class="timer" id="timer"></div>
+    </div>
+
+    <div class="eat">
+      <div class="grow">
+        <div class="title" id="eat-title">¡Dámelo, tengo hambre!</div>
+        <div class="sub" id="eat-sub"></div>
+        <div class="worms" id="worms"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="nest.js"></script>
+</body>
+</html>

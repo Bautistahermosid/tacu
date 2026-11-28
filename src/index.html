@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tacu</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="bar">
+        <div class="brand"><img src="assets/tacu-icono.png" alt="" /><b>Tacu</b></div>
+        <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+        <label class="field search-field"><span data-ico="buscar"></span>
+          <input id="search" class="search" type="search" placeholder="Buscar" aria-label="Buscar" />
+          <kbd>/</kbd>
+        </label>
+      </div>
+      <label class="field quick-field"><span data-ico="lapiz"></span>
+        <textarea id="quick" rows="1" aria-label="Anotar" placeholder="Anotá lo que se te cruce… «mañana 10hs turno dentista», «cambiar el botón del front», «#ideas …»"></textarea>
+      </label>
+      <div class="preview" id="preview"></div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "tacu",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "test": "node --test tests/parser.test.js",
+    "preview": "python3 -m http.server 5173 -d src"
+  },
+  "devDependencies": {
+    "@fontsource/kalam": "^5.3.0",
+    "@fontsource/patrick-hand": "^5.3.0",
+    "@tauri-apps/cli": "^2"
+  },
+  "description": "Tacu: notas, recordatorios y portapapeles con captura rápida"
+}

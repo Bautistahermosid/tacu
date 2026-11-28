@@ -1,0 +1,56 @@
+# Compila Tacu y publica los instaladores (.deb, .rpm y AppImage) en un Release de GitHub.
+# Se dispara al subir una etiqueta de versión, p. ej.:  git tag v0.1.0 && git push origin v0.1.0
+# El Release queda como borrador: revisalo en GitHub y tocá «Publish release».
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev \
+            libxdo-dev libayatana-appindicator3-dev libgtk-layer-shell-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Tests del parser
+        run: npm test
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: 'Tacu v__VERSION__'
+          releaseBody: |
+            ## Instalar
+            - **Fedora / Nobara**: bajá el `.rpm` y abrilo, o `sudo dnf install ./Tacu-*.rpm`
+            - **Ubuntu / Debian / Mint**: bajá el `.deb` y abrilo, o `sudo apt install ./Tacu_*.deb`
+            - **Otras distros**: bajá el `.AppImage`, dale permiso de ejecución y abrilo. Instalá también `wl-clipboard` y `gtk-layer-shell`.
+
+            Todo funciona en **KDE Plasma con Wayland**. En otros escritorios andan las notas, el calendario y los recordatorios, pero no el nido ni el origen de las copias.
+          releaseDraft: true
+          prerelease: false
